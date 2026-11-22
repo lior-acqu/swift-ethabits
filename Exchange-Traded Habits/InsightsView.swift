@@ -124,14 +124,12 @@ struct InsightsView: View {
                 .foregroundStyle(Theme.textPrimary)
             prose(Habit.makeDetails(interval: interval, time: suggestion.time, identity: suggestion.identity))
             Text("Importance \(suggestion.importance) · Difficulty \(suggestion.difficulty) · \(AppConfig.currency) \(startValue, specifier: "%.2f")")
-                .font(.mono(11))
+                .sansFont(11, weight: .regular)
                 .foregroundStyle(Theme.textSecondary)
             prose(suggestion.reason, italic: true)
-            Button("Add…", systemImage: "plus") {
+            PillButton("Add...", tint: Theme.muted) {
                 addSheet = SheetItem(value: suggestion)
             }
-            .habitButtonStyle()
-            .controlSize(.small)
         }
     }
 
@@ -178,13 +176,13 @@ struct InsightsView: View {
             .labelsHidden()
             .lineLimit(2...5)
             .textFieldStyle(.roundedBorder)
+            .sansFont(13)
     }
 
-    /// A prominent glass button with a spinner next to it while running.
+    /// An Apple Intelligence button with a spinner next to it while running.
     private func runButton(_ title: String, state: RequestState, action: @escaping () -> Void) -> some View {
         HStack(spacing: 10) {
-            Button(title, systemImage: "sparkles", action: action)
-                .habitButtonStyle(highlighted: true, tint: Theme.positive)
+            AIButton(title, action: action)
                 .disabled(state.isRunning)
             if state.isRunning {
                 ProgressView()

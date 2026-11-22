@@ -23,6 +23,8 @@ enum Theme {
     /// Neutral pill buttons (Edit Habit, Done Yesterday). Darker than
     /// `neutral`, so their fill stays a dark grey like the other pills.
     static let muted = Color(hex: 0x9A9A9A)
+    /// Text on the light gradient of the Apple Intelligence buttons.
+    static let aiButtonText = Color(hex: 0x2A2F42)
     /// Destructive actions (Delete Habit): a deeper crimson than `negative`,
     /// so deleting doesn't look like marking a habit as missed.
     static let danger = Color(hex: 0xE0344F)

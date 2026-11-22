@@ -69,12 +69,7 @@ struct PillButton: View {
 
     var body: some View {
         Button(role: role, action: action) {
-            Text(title)
-                .sansFont(13)
-                .lineLimit(1)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 5)
-                .contentShape(Capsule())
+            PillLabel(title: title)
         }
         .buttonStyle(PressFeedbackStyle(tint: tint))
         .modifier(PillBackground(tint: tint, isSelected: isSelected, isHovered: isHovered && isEnabled))
@@ -82,6 +77,59 @@ struct PillButton: View {
         .onHover { isHovered = $0 }
         .animation(.easeOut(duration: 0.15), value: isHovered)
         .animation(.easeOut(duration: 0.2), value: isSelected)
+    }
+}
+
+/// The text and size shared by all pill buttons, so they line up.
+private struct PillLabel: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .sansFont(13)
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 5)
+            .contentShape(Capsule())
+    }
+}
+
+/// The button for Apple Intelligence actions (Analyze, Suggest Habits):
+/// the same size as the pill buttons, filled with a gradient from a light
+/// positive blue to a light negative pink, with dark text and a soft grey
+/// glow that gets a little stronger on hover.
+struct AIButton: View {
+    let title: String
+    let action: () -> Void
+
+    @Environment(\.isEnabled) private var isEnabled
+    @State private var isHovered = false
+
+    init(_ title: String, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+
+    private static let gradient = LinearGradient(
+        colors: [
+            Theme.positive.mix(with: .white, by: 0.65),
+            Theme.negative.mix(with: .white, by: 0.65),
+        ],
+        startPoint: .leading,
+        endPoint: .trailing
+    )
+
+    var body: some View {
+        Button(action: action) {
+            PillLabel(title: title)
+        }
+        .buttonStyle(PressFeedbackStyle(tint: .black))
+        .foregroundStyle(Theme.aiButtonText)
+        .background(Self.gradient, in: Capsule())
+        .shadow(color: Color.white.opacity(isEnabled ? (isHovered ? 0.45 : 0.28) : 0), radius: 7)
+        .opacity(isEnabled ? 1 : 0.4)
+        .onHover { isHovered = $0 }
+        .animation(.easeOut(duration: 0.15), value: isHovered)
     }
 }
 

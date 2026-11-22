@@ -39,9 +39,15 @@ struct PortfolioChartView: View {
                 .foregroundStyle(Theme.textPrimary)
                 .padding(.top, 30)
 
-            Text("\(currency) \(currentValue, specifier: "%.2f") (\(changePercent, specifier: "%.2f")%)")
-                .font(.mono(24))
-                .foregroundStyle(Theme.textSecondary)
+            // The current value, with the change since the start as a badge,
+            // in the same pill style as the habits in the sidebar.
+            HStack(alignment: .center, spacing: 20) {
+                Text("\(currency) \(currentValue, specifier: "%.2f")")
+                    .font(.mono(28, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.textPrimary)
+                ChangeBadge(changePercent: changePercent, fontSize: 19)
+            }
 
             chart
                 .frame(height: 320)

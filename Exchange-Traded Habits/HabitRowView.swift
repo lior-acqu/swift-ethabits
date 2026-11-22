@@ -148,14 +148,17 @@ struct HabitRowView: View {
 /// (gain) and Missed (loss) buttons.
 struct ChangeBadge: View {
     let changePercent: Double
+    /// 12 in the sidebar; larger next to the portfolio value. Padding and
+    /// minimum width scale with it, so the badge keeps its proportions.
+    var fontSize: CGFloat = 12
 
     var body: some View {
         Text("\(changePercent >= 0 ? "+" : "")\(changePercent, specifier: "%.2f")%")
-            .font(.mono(12, weight: .medium))
+            .font(.mono(fontSize, weight: .medium))
             .monospacedDigit()
-            .padding(.horizontal, 10)
-            .padding(.vertical, 3)
-            .frame(minWidth: 64, alignment: .trailing)
+            .padding(.horizontal, fontSize * 0.83)
+            .padding(.vertical, fontSize * 0.25)
+            .frame(minWidth: fontSize * 5.33, alignment: .trailing)
             .pillBackground(tint: Theme.trendColor(forChange: changePercent))
     }
 }
