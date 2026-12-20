@@ -85,7 +85,7 @@ struct AddHabitView: View {
                     TextField("Website", text: $website, prompt: Text("Optional, e.g. example.com"))
                 } footer: {
                     if !websiteIsValid {
-                        Text("Enter a web address like example.com, or leave it empty.")
+                        Text("Enter a website like example.com, or leave it empty.")
                             .font(.mono(11))
                             .foregroundStyle(Theme.negative)
                     }

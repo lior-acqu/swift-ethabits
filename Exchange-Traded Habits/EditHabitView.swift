@@ -89,7 +89,7 @@ struct EditHabitView: View {
                         Text("Between 0 and 1000")
                     }
                 } footer: {
-                    Text("All past values scale with it, so the change in % stays the same. Current value becomes \(AppConfig.currency) \(previewValue, specifier: "%.2f").")
+                    Text("All past values scale with it, so you keep your progress. The current value becomes \(AppConfig.currency) \(previewValue, specifier: "%.2f").")
                         .font(.mono(11))
                         .foregroundStyle(.secondary)
                 }
@@ -134,7 +134,7 @@ struct EditHabitView: View {
                     TextField("Website", text: $website, prompt: Text("Optional, e.g. example.com"))
                 } footer: {
                     if !websiteIsValid {
-                        Text("Enter a web address like example.com, or leave it empty.")
+                        Text("Enter a website like example.com, or leave it empty.")
                             .font(.mono(11))
                             .foregroundStyle(Theme.negative)
                     }

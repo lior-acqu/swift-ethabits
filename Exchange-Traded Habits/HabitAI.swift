@@ -97,7 +97,7 @@ enum HabitAI {
         and shrinks a little on days it is not. Habits with an interval of N days are only expected \
         about once every N days. Base everything on the data you are given, mention habits by name, \
         and keep the language simple and encouraging. Never invent numbers. \
-        Don't put quotation marks around habit names.
+        Don't put quotation marks around habit names. Please be a bit creative with your texts. Don't just say I am doing well overall. A habit with a few missed days is not a problem, one with many inconsistencies is.
         """
 
     /// Analyzes the user's habit data.

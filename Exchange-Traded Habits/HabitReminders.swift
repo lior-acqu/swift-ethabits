@@ -29,17 +29,17 @@ enum HabitReminders {
         Reminder(
             hour: 6,
             title: "Good Morning",
-            body: "A new trading day for your habits. Log what you've done so far."
+            body: "Early habits catch the worm."
         ),
         Reminder(
             hour: 12,
             title: "Midday Check-In",
-            body: "How are your habits doing today? Take a moment to log them."
+            body: "Lunch time? More like habit time!"
         ),
         Reminder(
             hour: 18,
             title: "Evening Check-In",
-            body: "Log today's habits before the day closes, so your portfolio stays up to date."
+            body: "This is your chance to end the day with a sweet 100%."
         ),
     ]
 

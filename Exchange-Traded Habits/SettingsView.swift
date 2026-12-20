@@ -51,14 +51,14 @@ struct SettingsView: View {
     private var aiSection: some View {
         switchRow(
             "Apple Intelligence",
-            "Analyses and habit suggestions in the Insights panel. When off, the Insights button is removed and nothing is sent to the model.",
+            "This app is able to use Apple Intelligence to locally analyse your habits. If you don't want that, you can turn that off here. Apple Intelligence won't be able access your data.",
             isOn: $aiEnabled
         )
     }
 
     private var currencySection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            header("Currency", "The label shown next to all values, e.g. CHF, EUR or $. Only the label changes, not the values.")
+            header("Currency", "You can enter a currency to display next all values, e.g. USD, EUR, CHF, or something invented.")
             HStack(spacing: 10) {
                 TextField("Currency", text: $currency, prompt: Text(AppSettings.defaultCurrency))
                     .labelsHidden()

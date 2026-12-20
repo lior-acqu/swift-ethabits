@@ -50,7 +50,7 @@ struct StatisticsView: View {
                 detail: s.bestPercentDay.map { "on \(dayText($0.date))" } ?? notEnough
             ),
             StatisticTile(
-                title: "Best Day (Gain)",
+                title: "Best Day (Portfolio Gain)",
                 value: s.bestGainDay.map { signedMoney($0.gain) } ?? "–",
                 detail: s.bestGainDay.map { "on \(dayText($0.date))" } ?? notEnough
             ),
@@ -60,19 +60,19 @@ struct StatisticsView: View {
                 detail: s.worstPercentDay.map { "on \(dayText($0.date))" } ?? notEnough
             ),
             StatisticTile(
-                title: "Average Daily Growth",
+                title: "Average Daily Growth Rate",
                 value: s.averageDailyGrowth.map { signedPercent($0, digits: 3) } ?? "–",
-                detail: "per day, compounded"
+                detail: "per day"
             ),
             StatisticTile(
                 title: "Longest Streak",
                 value: daysText(s.longestStreak),
-                detail: "in a row without a losing day"
+                detail: "in a row"
             ),
             StatisticTile(
                 title: "Current Streak",
                 value: daysText(s.currentStreak),
-                detail: s.currentStreak > 0 ? "and counting – keep it going" : "starts with your next good day"
+                detail: "in a row"
             ),
             StatisticTile(
                 title: "Average Completion",
@@ -80,14 +80,14 @@ struct StatisticsView: View {
                 detail: "of habit entries done (finished days)"
             ),
             StatisticTile(
-                title: "Total Completed",
+                title: "Total Habit Completions",
                 value: s.totalCompleted.formatted(),
-                detail: s.totalCompleted == 1 ? "habit completion" : "habit completions"
+                detail: ""
             ),
             StatisticTile(
                 title: "Perfect Days",
                 value: s.perfectDays.formatted(),
-                detail: "every habit done"
+                detail: ""
             ),
             StatisticTile(
                 title: "Days Tracking",
