@@ -89,6 +89,36 @@ struct PillButton: View {
     }
 }
 
+/// A round pill button with an icon, e.g. the globe that opens a habit's
+/// website. Same height and look as `PillButton`.
+struct PillIconButton: View {
+    let systemImage: String
+    let tint: Color
+    let action: () -> Void
+
+    @Environment(\.isEnabled) private var isEnabled
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            // An invisible label sets the height, so the circle matches
+            // the text buttons next to it.
+            PillLabel(title: " ")
+                .hidden()
+                .overlay { Image(systemName: systemImage).font(.system(size: 14)) }
+                .aspectRatio(1, contentMode: .fill)
+                .fixedSize()
+                .contentShape(Circle())
+        }
+        .buttonStyle(PressFeedbackStyle(tint: tint))
+        .modifier(PillBackground(tint: tint, isHovered: isHovered && isEnabled))
+        .opacity(isEnabled ? 1 : 0.4)
+        .pointerCursor(enabled: isEnabled)
+        .onHover { isHovered = $0 }
+        .animation(.easeOut(duration: 0.15), value: isHovered)
+    }
+}
+
 /// The text and size shared by all pill buttons, so they line up.
 private struct PillLabel: View {
     let title: String
@@ -137,6 +167,7 @@ struct AIButton: View {
         .background(Self.gradient, in: Capsule())
         .shadow(color: Color.white.opacity(isEnabled ? (isHovered ? 0.45 : 0.28) : 0), radius: 7)
         .opacity(isEnabled ? 1 : 0.4)
+        .pointerCursor(enabled: isEnabled)
         .onHover { isHovered = $0 }
         .animation(.easeOut(duration: 0.15), value: isHovered)
     }
@@ -152,4 +183,3 @@ private struct PressFeedbackStyle: ButtonStyle {
             .background(tint.opacity(configuration.isPressed ? 0.14 : 0), in: Capsule())
     }
 }
-        .pointerCursor(enabled: isEnabled)

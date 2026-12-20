@@ -24,6 +24,7 @@ struct HabitRowModel: Identifiable {
     let changePercent: Double
     let completedToday: Bool
     let canCompleteYesterday: Bool
+    let websiteURL: URL?
 
     /// The habit object itself. Its persistentModelID would change on its
     /// first save, which would make the list treat it as a new row.
@@ -38,6 +39,7 @@ struct HabitRowModel: Identifiable {
         changePercent = habit.changePercent
         completedToday = habit.completedToday
         canCompleteYesterday = habit.canCompleteYesterday
+        websiteURL = habit.websiteURL
     }
 }
 
@@ -50,6 +52,7 @@ struct HabitRowView: View {
     private var habit: Habit { row.habit }
 
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.openURL) private var openURL
     @State private var isEditing = false
     @State private var isConfirmingDelete = false
 
@@ -71,6 +74,11 @@ struct HabitRowView: View {
                 HStack(spacing: 8) {
                     PillButton("Edit Habit", tint: Theme.muted) { isEditing = true }
                     PillButton("Delete Habit", tint: Theme.danger, role: .destructive) { isConfirmingDelete = true }
+                    // Only shown when the habit has a website.
+                    if let url = row.websiteURL {
+                        PillIconButton(systemImage: "globe", tint: Theme.muted) { openURL(url) }
+                            .help("Open \(url.host() ?? url.absoluteString)")
+                    }
                 }
             }
             .padding(.top, 2)

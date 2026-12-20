@@ -22,6 +22,7 @@ struct EditHabitView: View {
     @State private var initialValue: Double
     @State private var interval: Double
     @State private var details: String
+    @State private var website: String
 
     init(habit: Habit) {
         self.habit = habit
@@ -30,6 +31,7 @@ struct EditHabitView: View {
         _initialValue = State(initialValue: habit.initialValue)
         _interval = State(initialValue: habit.interval)
         _details = State(initialValue: habit.details)
+        _website = State(initialValue: habit.website ?? "")
     }
 
     private func trimmed(_ text: String) -> String {
@@ -40,6 +42,17 @@ struct EditHabitView: View {
         !trimmed(name).isEmpty && !trimmed(shortName).isEmpty && !trimmed(details).isEmpty
             && initialValue > 0 && initialValue <= 1000
             && interval > 0 && interval <= 365
+            && websiteIsValid
+    }
+
+    /// Empty is fine (no website); otherwise it must be a usable address.
+    private var websiteIsValid: Bool {
+        trimmed(website).isEmpty || Habit.websiteURL(from: website) != nil
+    }
+
+    /// What gets stored: the full link, or nil for no website.
+    private var websiteToSave: String? {
+        Habit.websiteURL(from: website)?.absoluteString
     }
 
     /// What the current value would become with the new starting value.
@@ -92,6 +105,7 @@ struct EditHabitView: View {
                                 .foregroundStyle(.secondary)
                             Stepper("Interval", value: $interval, in: 1...365, step: 1)
                                 .labelsHidden()
+                                .pointerCursor()
                         }
                     } label: {
                         Text("Repeat Every")
@@ -105,7 +119,6 @@ struct EditHabitView: View {
                 // Keep "Every X day/s, …" at the start of the description in
                 // sync, if the description still starts that way.
                 .onChange(of: interval) { oldValue, newValue in
-                                .pointerCursor()
                     let oldPrefix = "Every \(Habit.formatInterval(oldValue)) day/s"
                     guard newValue > 0, details.hasPrefix(oldPrefix) else { return }
                     details = "Every \(Habit.formatInterval(newValue)) day/s" + details.dropFirst(oldPrefix.count)
@@ -116,6 +129,16 @@ struct EditHabitView: View {
                         .labelsHidden()
                         .lineLimit(3...6)
                 }
+
+                Section {
+                    TextField("Website", text: $website, prompt: Text("Optional, e.g. example.com"))
+                } footer: {
+                    if !websiteIsValid {
+                        Text("Enter a web address like example.com, or leave it empty.")
+                            .font(.mono(11))
+                            .foregroundStyle(Theme.negative)
+                    }
+                }
             }
             .formStyle(.grouped)
         }
@@ -124,11 +147,13 @@ struct EditHabitView: View {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { dismiss() }
                     .fontDesign(.default)
+                    .pointerCursor()
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save Changes", action: save)
                     .fontDesign(.default)
                     .disabled(!isValid)
+                    .pointerCursor(enabled: isValid)
             }
         }
     }
@@ -138,6 +163,7 @@ struct EditHabitView: View {
         habit.name = trimmed(name)
         habit.shortName = trimmed(shortName)
         habit.details = trimmed(details)
+        habit.website = websiteToSave
         habit.setInitialValue(initialValue)
         habit.setInterval(interval)
         try? modelContext.save()
@@ -147,8 +173,6 @@ struct EditHabitView: View {
 
 #Preview {
     let container = DummyData.previewContainer
-                    .pointerCursor()
     EditHabitView(habit: DummyData.previewHabits(in: container)[0])
         .modelContainer(container)
 }
-                    .pointerCursor(enabled: isValid)

@@ -20,13 +20,17 @@ final class Habit {
     var initialValue: Double
     /// Used to keep the habits in the order they were added.
     var createdAt: Date
+    /// An optional website that belongs to the habit, e.g. a workout app.
+    /// Optional with a default, so existing stores upgrade automatically.
+    var website: String? = nil
 
     /// One entry per day. Deleting a habit deletes its logs too.
     @Relationship(deleteRule: .cascade, inverse: \HabitLog.habit)
     var logs: [HabitLog] = []
 
     init(name: String, shortName: String, details: String, interval: Double,
-         initialValue: Double, createdAt: Date = .now) {
+         initialValue: Double, website: String? = nil, createdAt: Date = .now) {
+        self.website = website
         self.name = name
         self.shortName = shortName
         self.details = details
@@ -37,6 +41,9 @@ final class Habit {
 
     /// The logs oldest first (SwiftData does not keep them in order).
     var sortedLogs: [HabitLog] { logs.sorted { $0.date < $1.date } }
+
+    /// The website as a link, or nil if none is set.
+    var websiteURL: URL? { website.flatMap(Habit.websiteURL(from:)) }
 
     var currentValue: Double { sortedLogs.last?.value ?? initialValue }
 
@@ -87,6 +94,7 @@ extension Habit {
     static func create(
         name: String, time: String, identity: String,
         importance: Int, difficulty: Int, interval: Double,
+        website: String? = nil,
         in context: ModelContext
     ) throws -> Habit {
         let calendar = Calendar.current
@@ -103,7 +111,8 @@ extension Habit {
             shortName: makeShortName(from: name),
             details: makeDetails(interval: interval, time: time, identity: identity),
             interval: interval,
-            initialValue: initialValue
+            initialValue: initialValue,
+            website: website
         )
         context.insert(habit)
 
@@ -141,6 +150,19 @@ extension Habit {
     /// The interval as text without needless decimals, e.g. "7" or "1.5".
     static func formatInterval(_ interval: Double) -> String {
         interval.formatted(.number.precision(.fractionLength(0...2)))
+    }
+
+    /// Turns what was typed into a link: "example.com" becomes
+    /// "https://example.com". Returns nil if it isn't a usable web address.
+    static func websiteURL(from text: String) -> URL? {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, !text.contains(" ") else { return nil }
+        let withScheme = text.contains("://") ? text : "https://" + text
+        guard let url = URL(string: withScheme),
+              let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
+              let host = url.host(), host.contains(".") || host == "localhost"
+        else { return nil }
+        return url
     }
 
     static func makeDetails(interval: Double, time: String, identity: String) -> String {

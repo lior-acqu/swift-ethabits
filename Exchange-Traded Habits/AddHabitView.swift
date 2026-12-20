@@ -20,6 +20,7 @@ struct AddHabitView: View {
     @State private var importance = 5
     @State private var difficulty = 5
     @State private var interval = 1.0
+    @State private var website = ""
     @State private var errorMessage: String?
 
     /// Opens the form empty, or filled in with an Apple Intelligence
@@ -39,7 +40,17 @@ struct AddHabitView: View {
     }
 
     private var isValid: Bool {
-        !trimmed(name).isEmpty && !trimmed(time).isEmpty && !trimmed(identity).isEmpty && interval > 0
+        !trimmed(name).isEmpty && !trimmed(time).isEmpty && !trimmed(identity).isEmpty && interval > 0 && websiteIsValid
+    }
+
+    /// Empty is fine (no website); otherwise it must be a usable address.
+    private var websiteIsValid: Bool {
+        trimmed(website).isEmpty || Habit.websiteURL(from: website) != nil
+    }
+
+    /// What gets stored: the full link, or nil for no website.
+    private var websiteToSave: String? {
+        Habit.websiteURL(from: website)?.absoluteString
     }
 
     /// The live "Every X day/s, I'll complete this habit when X to become X." line.
@@ -71,6 +82,16 @@ struct AddHabitView: View {
                 }
 
                 Section {
+                    TextField("Website", text: $website, prompt: Text("Optional, e.g. example.com"))
+                } footer: {
+                    if !websiteIsValid {
+                        Text("Enter a web address like example.com, or leave it empty.")
+                            .font(.mono(11))
+                            .foregroundStyle(Theme.negative)
+                    }
+                }
+
+                Section {
                     LabeledContent {
                         NumberStepper(value: $importance)
                     } label: {
@@ -93,6 +114,7 @@ struct AddHabitView: View {
                                 .foregroundStyle(.secondary)
                             Stepper("Interval", value: $interval, in: 1...365, step: 1)
                                 .labelsHidden()
+                                .pointerCursor()
                         }
                     } label: {
                         Text("Repeat Every")
@@ -114,17 +136,18 @@ struct AddHabitView: View {
             .formStyle(.grouped)
         }
         .frame(width: 520)
-                                .pointerCursor()
         .toolbar {
             // In a sheet, macOS places these at the bottom right.
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { dismiss() }
                     .fontDesign(.default)
+                    .pointerCursor()
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Add Habit", action: addHabit)
                     .fontDesign(.default)
                     .disabled(!isValid)
+                    .pointerCursor(enabled: isValid)
             }
         }
         .alert("Could Not Add Habit", isPresented: .constant(errorMessage != nil)) {
@@ -140,14 +163,13 @@ struct AddHabitView: View {
             try Habit.create(
                 name: trimmed(name), time: trimmed(time), identity: trimmed(identity),
                 importance: importance, difficulty: difficulty, interval: interval,
+                website: websiteToSave,
                 in: modelContext
-                    .pointerCursor()
             )
             dismiss()
         } catch {
             errorMessage = error.localizedDescription
         }
-                    .pointerCursor(enabled: isValid)
     }
 }
 
@@ -161,6 +183,7 @@ private struct NumberStepper: View {
                 .monospacedDigit()
                 .frame(minWidth: 20, alignment: .trailing)
             Stepper("Value", value: $value, in: 1...10)
+                .pointerCursor()
                 .labelsHidden()
         }
     }
@@ -170,4 +193,3 @@ private struct NumberStepper: View {
     AddHabitView()
         .modelContainer(DummyData.previewContainer)
 }
-                .pointerCursor()
