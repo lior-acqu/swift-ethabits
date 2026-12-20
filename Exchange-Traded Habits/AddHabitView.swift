@@ -114,6 +114,7 @@ struct AddHabitView: View {
             .formStyle(.grouped)
         }
         .frame(width: 520)
+                                .pointerCursor()
         .toolbar {
             // In a sheet, macOS places these at the bottom right.
             ToolbarItem(placement: .cancellationAction) {
@@ -140,11 +141,13 @@ struct AddHabitView: View {
                 name: trimmed(name), time: trimmed(time), identity: trimmed(identity),
                 importance: importance, difficulty: difficulty, interval: interval,
                 in: modelContext
+                    .pointerCursor()
             )
             dismiss()
         } catch {
             errorMessage = error.localizedDescription
         }
+                    .pointerCursor(enabled: isValid)
     }
 }
 
@@ -167,3 +170,4 @@ private struct NumberStepper: View {
     AddHabitView()
         .modelContainer(DummyData.previewContainer)
 }
+                .pointerCursor()

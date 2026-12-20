@@ -102,17 +102,20 @@ struct ContentView: View {
                     ToolbarItem {
                         Button("Add Habit", systemImage: "plus") { isAddingHabit = true }
                             .help("Add Habit")
+                            .pointerCursor()
                     }
                     if aiEnabled {
                         ToolbarItem {
                             Button("Insights", systemImage: "sparkles") { toggle(.insights) }
                                 .help("Apple Intelligence Insights")
+                                .pointerCursor()
                         }
                     }
                     ToolbarItem {
                         Button("Settings", systemImage: "gearshape") { toggle(.settings) }
                             .help("Settings (⌘,)")
                             .keyboardShortcut(",", modifiers: .command)
+                            .pointerCursor()
                     }
                 }
         }

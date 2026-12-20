@@ -11,6 +11,14 @@
 
 import SwiftUI
 
+extension View {
+    /// The pointing-hand cursor while hovering, like `cursor: pointer` in
+    /// CSS. Disabled controls keep the normal arrow.
+    func pointerCursor(enabled: Bool = true) -> some View {
+        pointerStyle(enabled ? .link : nil)
+    }
+}
+
 /// The shared look of pill buttons and badges.
 private struct PillBackground: ViewModifier {
     let tint: Color
@@ -74,6 +82,7 @@ struct PillButton: View {
         .buttonStyle(PressFeedbackStyle(tint: tint))
         .modifier(PillBackground(tint: tint, isSelected: isSelected, isHovered: isHovered && isEnabled))
         .opacity(isEnabled ? 1 : 0.4)
+        .pointerCursor(enabled: isEnabled)
         .onHover { isHovered = $0 }
         .animation(.easeOut(duration: 0.15), value: isHovered)
         .animation(.easeOut(duration: 0.2), value: isSelected)
@@ -143,3 +152,4 @@ private struct PressFeedbackStyle: ButtonStyle {
             .background(tint.opacity(configuration.isPressed ? 0.14 : 0), in: Capsule())
     }
 }
+        .pointerCursor(enabled: isEnabled)

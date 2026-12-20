@@ -105,6 +105,7 @@ struct EditHabitView: View {
                 // Keep "Every X day/s, …" at the start of the description in
                 // sync, if the description still starts that way.
                 .onChange(of: interval) { oldValue, newValue in
+                                .pointerCursor()
                     let oldPrefix = "Every \(Habit.formatInterval(oldValue)) day/s"
                     guard newValue > 0, details.hasPrefix(oldPrefix) else { return }
                     details = "Every \(Habit.formatInterval(newValue)) day/s" + details.dropFirst(oldPrefix.count)
@@ -146,6 +147,8 @@ struct EditHabitView: View {
 
 #Preview {
     let container = DummyData.previewContainer
+                    .pointerCursor()
     EditHabitView(habit: DummyData.previewHabits(in: container)[0])
         .modelContainer(container)
 }
+                    .pointerCursor(enabled: isValid)

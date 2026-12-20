@@ -88,6 +88,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     prose("Notifications for this app are turned off in System Settings, so the reminders can't be shown.", color: Theme.negative)
                     Button("Open Notification Settings", systemImage: "gear", action: openNotificationSettings)
+                        .pointerCursor()
                         .habitButtonStyle()
                         .controlSize(.small)
                 }
@@ -112,6 +113,7 @@ struct SettingsView: View {
             Toggle(title, isOn: isOn)
                 .labelsHidden()
                 .toggleStyle(.switch)
+                .pointerCursor()
                 .tint(Theme.positive)
         }
     }
