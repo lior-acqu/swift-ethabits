@@ -24,11 +24,25 @@ struct HabitRowModel: Identifiable {
     let changePercent: Double
     let completedToday: Bool
     let canCompleteYesterday: Bool
+    /// False only if yesterday has an entry that was missed.
+    let completedYesterday: Bool
     let websiteURL: URL?
 
     /// The habit object itself. Its persistentModelID would change on its
     /// first save, which would make the list treat it as a new row.
     var id: ObjectIdentifier { ObjectIdentifier(habit) }
+
+    /// Bubbles up the habits that need attention: first the ones not done
+    /// today, then (within each group) the ones missed yesterday. Otherwise
+    /// the order stays as added, because the sort is stable.
+    static func sortedByAttention(_ rows: [HabitRowModel]) -> [HabitRowModel] {
+        func rank(_ row: HabitRowModel) -> Int {
+            (row.completedToday ? 2 : 0) + (row.completedYesterday ? 1 : 0)
+        }
+        return rows.enumerated()
+            .sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }
+            .map(\.element)
+    }
 
     init(_ habit: Habit) {
         self.habit = habit
@@ -39,6 +53,7 @@ struct HabitRowModel: Identifiable {
         changePercent = habit.changePercent
         completedToday = habit.completedToday
         canCompleteYesterday = habit.canCompleteYesterday
+        completedYesterday = !habit.canCompleteYesterday
         websiteURL = habit.websiteURL
     }
 }

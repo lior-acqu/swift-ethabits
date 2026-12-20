@@ -28,6 +28,9 @@ enum Theme {
     /// Destructive actions (Delete Habit): a deeper crimson than `negative`,
     /// so deleting doesn't look like marking a habit as missed.
     static let danger = Color(hex: 0xE0344F)
+    /// The fill of an activated toolbar toggle (sort): slightly lighter
+    /// than the grey glass of the other toolbar buttons.
+    static let toolbarToggleOn = Color(white: 0.36)
 
     /// Blue for gains, red for losses, grey for (almost) no change.
     static func trendColor(forChange change: Double) -> Color {

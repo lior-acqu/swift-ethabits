@@ -16,6 +16,10 @@ enum AppSettings {
     static let aiEnabledDefault = true
 
     /// The currency label shown next to all values, e.g. "CHF" or "€".
+    /// Whether the sidebar puts habits that still need attention on top.
+    static let sortByAttentionKey = "sortByAttention"
+    static let sortByAttentionDefault = false
+
     static let currencyKey = "currency"
     static let defaultCurrency = "CHF"
     /// Long enough for codes and symbols, short enough to keep values readable.

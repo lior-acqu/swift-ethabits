@@ -22,6 +22,10 @@ struct ContentView: View {
 
     @State private var openPanel: SidePanel?
 
+    /// Whether the sidebar is shown, so its own toolbar buttons can hide
+    /// along with it.
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
+
     /// The width of the main area, measured to decide whether the open
     /// panel fits next to the content or has to float over it.
     @State private var detailWidth: CGFloat = 0
@@ -38,6 +42,7 @@ struct ContentView: View {
 
     // Settings, saved in UserDefaults (see AppSettings.swift).
     @AppStorage(AppSettings.aiEnabledKey) private var aiEnabled = AppSettings.aiEnabledDefault
+    @AppStorage(AppSettings.sortByAttentionKey) private var sortByAttention = AppSettings.sortByAttentionDefault
     @AppStorage(AppSettings.currencyKey) private var currencySetting = AppSettings.defaultCurrency
 
     @Environment(\.modelContext) private var modelContext
@@ -49,16 +54,34 @@ struct ContentView: View {
     var body: some View {
         // Read every row's values right here in the body, so any change to
         // a habit re-renders this view and hands the rows fresh values.
-        let rows = habits.map(HabitRowModel.init)
+        let allRows = habits.map(HabitRowModel.init)
+        let rows = sortByAttention ? HabitRowModel.sortedByAttention(allRows) : allRows
 
         // NavigationSplitView is macOS's sidebar + content layout. On macOS 26
         // the sidebar automatically becomes a floating Liquid Glass panel.
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columnVisibility) {
             List(rows) { row in
                 HabitRowView(row: row, currency: currency)
             }
             .listStyle(.sidebar)
             .navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 460)
+            // Next to the sidebar button; removed while the sidebar is closed.
+            .toolbar {
+                if columnVisibility != .detailOnly {
+                    ToolbarItem {
+                        Toggle(isOn: $sortByAttention.animation(.smooth(duration: 0.3))) {
+                            Label("Sort by Attention", systemImage: "arrow.up.arrow.down")
+                        }
+                        .help(sortByAttention
+                              ? "Showing habits not done today first, then those missed yesterday"
+                              : "Show habits not done today first, then those missed yesterday")
+                        // When on, a grey just a bit lighter than the normal
+                        // button, instead of the blue accent color.
+                        .tint(Theme.toolbarToggleOn)
+                        .pointerCursor()
+                    }
+                }
+            }
         } detail: {
             detail
                 .background {
